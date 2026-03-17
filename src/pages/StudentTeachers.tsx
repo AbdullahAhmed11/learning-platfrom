@@ -5,7 +5,6 @@ import {
   useCreateStudentTeacherMutation,
   useUpdateStudentTeacherMutation, 
   useDeleteStudentTeacherMutation,
-  GetAllStudentTeachersParams
 } from '../store/api/studentTeachersApi';
 import { useGetAllStudentsQuery } from '../store/api/studentsApi';
 import { useGetAllTeachersQuery } from '../store/api/teachersApi';

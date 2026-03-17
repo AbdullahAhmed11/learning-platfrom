@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetSubMaterialByIdQuery } from '../store/api/subMaterialsApi';
 import { useGetLecturesBySubMaterialIdQuery } from '../store/api/lecturesApi';
-import { ArrowLeft, Calendar, Clock, Video, FileText, BookOpen, GraduationCap, Play } from 'lucide-react';
+import { ArrowLeft, Clock, FileText, BookOpen, GraduationCap, Play } from 'lucide-react';
 
 export default function SubMaterialLectures() {
   const { t } = useTranslation();

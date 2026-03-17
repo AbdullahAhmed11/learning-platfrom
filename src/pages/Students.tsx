@@ -13,7 +13,6 @@ import { Plus, Edit, Trash2, X, Save, Eye, FileText, AlertCircle, TrendingUp, Sh
 import toast from 'react-hot-toast';
 import type { Student, CreateStudentRequest, UpdateStudentRequest } from '../store/api/studentsApi';
 import { useGetAllPurchasesQuery, useGetApprovedExamsByStudentIdQuery } from '../store/api/examPurchasesApi';
-import type { ExamPurchase } from '../store/api/examPurchasesApi';
 import { API_BASE_URL, transferScreenshotUrl } from '../utils/apiBaseUrl';
 
 interface StudentFormData {
@@ -215,9 +214,9 @@ export default function Students() {
     setStudentToDelete(null);
   };
 
-  const handleViewStudent = (student: Student) => {
-    setViewingStudent(student);
-  };
+  // const handleViewStudent = (student: Student) => {
+  //   setViewingStudent(student);
+  // };
 
   const handleCloseViewModal = () => {
     setViewingStudent(null);

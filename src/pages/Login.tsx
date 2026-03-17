@@ -27,7 +27,7 @@ export default function Login() {
     try {
       const result = await signin(formData).unwrap();
       
-      const token = result.data?.token || result.token;
+      const token = result.data?.token;
       
       if (!token) {
         console.error('No token received from server');

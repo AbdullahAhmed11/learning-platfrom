@@ -17,7 +17,10 @@ export const ExampleUsage = () => {
       }).unwrap();
 
       // Save token to localStorage
-      localStorage.setItem('token', result.token);
+      const token = result.data?.token;
+      if (token) {
+        localStorage.setItem('token', token);
+      }
       console.log('Signed in successfully:', result);
     } catch (error) {
       console.error('Sign in failed:', error);

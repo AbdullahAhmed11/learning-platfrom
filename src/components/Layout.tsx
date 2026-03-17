@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import { useLanguage } from '../hooks/useLanguage';

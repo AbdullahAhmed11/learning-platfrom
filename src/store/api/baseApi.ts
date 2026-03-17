@@ -92,6 +92,7 @@ export const baseApi = createApi({
     'ChallengeRequest',
     'Challenge',
     'PaymentWallet',
+    'ExamPurchase',
   ],
   endpoints: () => ({}),
   // Cache configuration

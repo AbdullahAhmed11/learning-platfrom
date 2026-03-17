@@ -7,7 +7,7 @@ import {
   useDeleteTeacherMutation 
 } from '../store/api/teachersApi';
 import { useGetAllCountriesQuery } from '../store/api/countriesApi';
-import { useGetAllCitiesQuery, useGetCitiesByCountryIdQuery } from '../store/api/citiesApi';
+import { useGetAllCitiesQuery } from '../store/api/citiesApi';
 import { useGetAllEducationalStagesQuery } from '../store/api/educationalStagesApi';
 import { useGetAllEducationalMaterialsQuery } from '../store/api/educationalMaterialsApi';
 import { useGetAllQualityOfEducationsQuery } from '../store/api/qualityOfEducationsApi';

@@ -8,7 +8,7 @@ import {
 } from '../store/api/examPurchasesApi';
 import { useGetAllExamsQuery } from '../store/api/examsApi';
 import { useGetAllStudentsQuery } from '../store/api/studentsApi';
-import { Check, X, Search, Filter, ShoppingCart, Upload } from 'lucide-react';
+import { Check, X, ShoppingCart, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { transferScreenshotUrl } from '../utils/apiBaseUrl';
 import type { ExamPurchase } from '../store/api/examPurchasesApi';

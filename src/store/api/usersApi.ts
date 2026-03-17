@@ -28,7 +28,7 @@ export const usersApi = baseApi.injectEndpoints({
     getUserById: builder.query<User, string>({
       query: (id) => `/users/${id}`,
       transformResponse: (response: { success: boolean; data: User; message?: string }) => response.data,
-      providesTags: (result, error, id) => [{ type: 'User', id }],
+      providesTags: (_result, _error, id) => [{ type: 'User', id }],
     }),
     updateUser: builder.mutation<User, { id: string; data: UpdateUserRequest }>({
       query: ({ id, data }) => ({
@@ -37,7 +37,7 @@ export const usersApi = baseApi.injectEndpoints({
         body: data,
       }),
       transformResponse: (response: { success: boolean; data: User; message?: string }) => response.data,
-      invalidatesTags: (result, error, { id }) => [{ type: 'User', id }, 'User'],
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'User', id }, 'User'],
     }),
     deleteUser: builder.mutation<void, string>({
       query: (id) => ({

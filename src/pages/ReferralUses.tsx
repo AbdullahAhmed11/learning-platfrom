@@ -6,7 +6,7 @@ import {
   useGetReferralStatsByReferrerQuery,
 } from '../store/api/referralUsesApi';
 import { useGetAllStudentsQuery } from '../store/api/studentsApi';
-import { Trash2, X, Filter } from 'lucide-react';
+import { Trash2, Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { ReferralUseItem } from '../store/api/referralUsesApi';
 

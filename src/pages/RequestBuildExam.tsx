@@ -44,18 +44,10 @@ export default function RequestBuildExam() {
     formData.educationalMaterialId || '',
     { skip: !formData.educationalMaterialId }
   );
-  const { data: chaptersData } = useGetAllChaptersQuery(
+  useGetAllChaptersQuery(
     formData.subMaterialIds.length > 0 ? formData.subMaterialIds : undefined,
     { skip: formData.subMaterialIds.length === 0 }
   );
-  const chaptersForSelectedSubMaterials = chaptersData ?? [];
-  const chaptersBySubMaterial = formData.subMaterialIds
-    .map((subId) => {
-      const sub = subMaterials?.find((s) => s.id === subId);
-      const chapters = chaptersForSelectedSubMaterials.filter((ch) => ch.subMaterialId === subId);
-      return sub ? { sub, chapters } : null;
-    })
-    .filter(Boolean) as Array<{ sub: { id: string; nameAr: string; nameEn: string }; chapters: typeof chaptersForSelectedSubMaterials }>;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;

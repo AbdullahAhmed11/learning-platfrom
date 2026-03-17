@@ -6,7 +6,7 @@ import {
   useGetChallengeQuestionsQuery,
   useSubmitChallengeMutation,
 } from '../store/api/challengesApi';
-import { Award, CheckCircle2, XCircle } from 'lucide-react';
+import { Award } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { ChallengeQuestion } from '../store/api/challengesApi';
 
@@ -172,7 +172,7 @@ export default function ChallengePlay() {
         </div>
 
         <div className="space-y-6">
-          {questions.map((q, qIdx) => {
+          {questions.map((q) => {
             if (q.type === 'individual' && q.question && q.options) {
               const idx = slotIndex++;
               const pts = q.points ?? 10;
