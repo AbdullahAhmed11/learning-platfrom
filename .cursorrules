@@ -1,0 +1,279 @@
+# Frontend Cursor Rules - Learning App Dashboard
+
+## Project Structure
+This is a React + TypeScript application using Vite, Redux Toolkit (RTK Query), React Router, Tailwind CSS, and i18next for internationalization.
+
+## Architecture Patterns
+
+### File Organization
+- **Components** (`src/components/`): Reusable UI components
+- **Pages** (`src/pages/`): Route-level page components
+- **Store** (`src/store/`): Redux store configuration and API slices
+- **Hooks** (`src/hooks/`): Custom React hooks
+- **Utils** (`src/utils/`): Utility functions
+- **i18n** (`src/i18n/`): Internationalization configuration and translations
+
+### Code Style
+
+#### Components
+- Use functional components with TypeScript
+- Use hooks for state management (`useState`, `useEffect`, etc.)
+- Extract reusable logic into custom hooks
+- Keep components focused and single-purpose
+- Use proper TypeScript types for props
+- Example pattern:
+```typescript
+interface ComponentProps {
+  title: string;
+  onAction: () => void;
+}
+
+export default function Component({ title, onAction }: ComponentProps) {
+  // Component logic
+}
+```
+
+#### Pages
+- Pages are route-level components that use RTK Query hooks
+- Handle loading, error, and success states
+- Use translation hooks for all user-facing text
+- Follow the pattern from existing pages (e.g., `Users.tsx`)
+- Example structure:
+```typescript
+export default function ResourcePage() {
+  const { t } = useTranslation();
+  const { data, isLoading, error } = useGetResourcesQuery();
+  
+  if (isLoading) return <LoadingState />;
+  if (error) return <ErrorState error={error} />;
+  
+  return <ResourceContent data={data} />;
+}
+```
+
+#### Redux & RTK Query
+- Use RTK Query for all API calls
+- Create API slices in `src/store/api/`
+- Use `baseApi` for shared configuration
+- Transform responses in the query definition
+- Use proper TypeScript types for API responses
+- Use `providesTags` and `invalidatesTags` for cache management
+- Example pattern:
+```typescript
+export const resourceApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getAllResources: builder.query<Resource[], void>({
+      query: () => '/resources',
+      transformResponse: (response: { success: boolean; data: Resource[] }) => response.data,
+      providesTags: ['Resource'],
+    }),
+    updateResource: builder.mutation<Resource, { id: string; data: UpdateRequest }>({
+      query: ({ id, data }) => ({
+        url: `/resources/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      transformResponse: (response: { success: boolean; data: Resource }) => response.data,
+      invalidatesTags: (result, error, { id }) => [{ type: 'Resource', id }, 'Resource'],
+    }),
+  }),
+});
+```
+
+#### State Management
+- Use RTK Query hooks for server state
+- Use React `useState` for local component state
+- Use Redux slices only for complex client-side state if needed
+- Prefer RTK Query over manual Redux state for API data
+
+#### Routing
+- Use React Router v6
+- Use `ProtectedRoute` component for authenticated routes
+- Use `Layout` component for protected route layouts
+- Define routes in `App.tsx`
+- Use `Navigate` for redirects
+
+#### Internationalization (i18n)
+- **Always** use `useTranslation` hook for all user-facing text
+- Use translation keys from `src/i18n/` JSON files
+- Never hardcode text strings in components
+- Support RTL languages (Arabic, Hebrew, etc.)
+- Use `useLanguage` hook for RTL detection
+- Example:
+```typescript
+const { t } = useTranslation();
+const { isRTL } = useLanguage();
+
+<h1>{t('users.title')}</h1>
+<div dir={isRTL ? 'rtl' : 'ltr'}>...</div>
+```
+
+#### Styling with Tailwind CSS
+- Use Tailwind utility classes exclusively
+- Follow existing design patterns and color schemes
+- Use responsive classes (sm:, md:, lg:, xl:)
+- Support RTL with conditional classes using `isRTL`
+- Example:
+```typescript
+className={`${isRTL ? 'text-right' : 'text-left'} ${isRTL ? 'lg:pr-64' : 'lg:pl-64'}`}
+```
+- Common patterns:
+  - Buttons: `px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors`
+  - Cards: `bg-white rounded-lg shadow`
+  - Inputs: `w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`
+  - Tables: `min-w-full divide-y divide-gray-200`
+
+#### Forms
+- Use controlled components with `useState`
+- Handle form submission with proper error handling
+- Show loading states during submission
+- Use proper input types (email, tel, password, etc.)
+- Validate inputs on the frontend (backend also validates)
+- Example pattern:
+```typescript
+const [formData, setFormData] = useState<FormData>({ /* initial state */ });
+
+const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const { name, value } = e.target;
+  setFormData((prev) => ({ ...prev, [name]: value }));
+};
+
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    await mutation(formData).unwrap();
+    // Handle success
+  } catch (err) {
+    // Handle error
+  }
+};
+```
+
+#### Error Handling
+- Always handle errors from RTK Query mutations/queries
+- Display user-friendly error messages using translations
+- Check error types (401, 500, etc.) and show appropriate messages
+- Use error boundaries for unexpected errors
+- Example:
+```typescript
+if (error) {
+  const errorMessage = 'status' in error 
+    ? error.status === 401 
+      ? t('errors.authenticationRequired')
+      : t('errors.serverError')
+    : t('common.error');
+  return <ErrorDisplay message={errorMessage} />;
+}
+```
+
+#### Loading States
+- Show loading indicators during data fetching
+- Disable buttons during mutations
+- Use skeleton loaders for better UX
+- Example:
+```typescript
+if (isLoading) {
+  return <div>{t('common.loading')}</div>;
+}
+```
+
+#### Modals
+- Use fixed positioning with backdrop
+- Handle close on backdrop click
+- Use proper z-index (z-50 for modals)
+- Include close button (X icon)
+- Example pattern:
+```typescript
+{isModalOpen && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+      {/* Modal content */}
+    </div>
+  </div>
+)}
+```
+
+#### Icons
+- Use `lucide-react` for icons
+- Import icons individually: `import { Plus, Edit, Trash2 } from 'lucide-react'`
+- Use appropriate sizes (typically 18-24px)
+- Add hover effects and transitions
+
+#### TypeScript
+- Define interfaces for all props and data structures
+- Use proper types from API slices
+- Avoid `any` - use `unknown` if type is truly unknown
+- Export types from API files when reused
+- Example:
+```typescript
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+```
+
+## Best Practices
+
+1. **Accessibility**: Use semantic HTML, proper ARIA labels, keyboard navigation
+2. **Performance**: 
+   - Use React.memo for expensive components
+   - Lazy load routes when appropriate
+   - Optimize images
+3. **User Experience**:
+   - Show loading states
+   - Provide feedback for actions
+   - Handle errors gracefully
+   - Use confirmations for destructive actions
+4. **Code Organization**:
+   - Keep components small and focused
+   - Extract reusable logic into hooks
+   - Group related functionality
+5. **Consistency**: Follow existing patterns and naming conventions
+6. **Responsive Design**: Ensure mobile-friendly layouts
+7. **RTL Support**: Always consider RTL languages in layout and styling
+
+## Naming Conventions
+
+- **Files**: Use PascalCase for components (e.g., `UserList.tsx`)
+- **Components**: Use PascalCase (e.g., `UserList`)
+- **Hooks**: Prefix with `use` (e.g., `useLanguage`, `useAuth`)
+- **Functions**: Use camelCase (e.g., `handleSubmit`)
+- **Constants**: Use UPPER_SNAKE_CASE (e.g., `MAX_FILE_SIZE`)
+- **Types/Interfaces**: Use PascalCase (e.g., `User`, `UserFormData`)
+
+## Dependencies
+
+- React 18+ with TypeScript
+- Vite for build tooling
+- Redux Toolkit & RTK Query for state management
+- React Router v6 for routing
+- Tailwind CSS for styling
+- i18next & react-i18next for internationalization
+- lucide-react for icons
+- js-cookie for cookie management
+
+## When Adding New Features
+
+1. Create/update API slice in `src/store/api/`
+2. Create page component in `src/pages/`
+3. Add route in `App.tsx`
+4. Add translations to `src/i18n/` JSON files
+5. Follow existing patterns for consistency
+6. Ensure RTL support if applicable
+7. Add proper TypeScript types
+
+## Translation Keys
+
+- Use nested keys for organization (e.g., `users.title`, `users.addUser`)
+- Common keys are in `common` namespace
+- Error messages are in `errors` namespace
+- Keep translation keys descriptive and consistent
+
+## RTL Considerations
+
+- Always check `isRTL` from `useLanguage` hook
+- Use conditional classes for padding/margin (e.g., `isRTL ? 'pr-4' : 'pl-4'`)
+- Use `dir` attribute when needed: `dir={isRTL ? 'rtl' : 'ltr'}`
+- Test layouts in both LTR and RTL modes
+
