@@ -151,7 +151,7 @@ export default function Theme() {
       <div className="p-6">
         <div className="flex items-center gap-2 text-gray-600">
           <Loader2 className="animate-spin" size={20} />
-          <p>Loading theme...</p>
+          <p>{t('theme.loading')}</p>
         </div>
       </div>
     );
@@ -160,11 +160,11 @@ export default function Theme() {
   if (error) {
     const errorMessage = 'status' in error 
       ? error.status === 401 
-        ? 'Authentication required. Please sign in.'
+        ? t('errors.authenticationRequired')
         : error.status === 500
-        ? 'Server error. Please check if the backend is running.'
+        ? t('errors.serverError')
         : `Error: ${error.status}`
-      : 'Error loading theme';
+      : t('theme.errorLoading');
     
     return (
       <div className="p-6">
@@ -374,7 +374,7 @@ export default function Theme() {
                     <div className="relative inline-block" key="edit-logo-preview">
                       <img
                         src={logoPreview || colors.logo || ''}
-                        alt="Logo preview"
+                        alt={t('theme.logoPreview')}
                         className="max-w-xs max-h-32 object-contain rounded-lg border border-gray-300"
                         onError={() => {
                           setLogoError(true);
@@ -391,7 +391,7 @@ export default function Theme() {
                   ) : logoError && (logoPreview || colors.logo) ? (
                     <div className="text-sm text-gray-500" key="edit-logo-error">
                       <p>{t('theme.failedToLoadLogo')}</p>
-                      <p className="text-xs mt-1">URL: {logoPreview || colors.logo}</p>
+                      <p className="text-xs mt-1">{t('theme.logoUrlLabel')}: {logoPreview || colors.logo}</p>
                     </div>
                   ) : null}
                   
@@ -424,7 +424,7 @@ export default function Theme() {
                       type="url"
                       value={formData.logoUrl}
                       onChange={handleLogoUrlChange}
-                      placeholder="https://example.com/logo.png"
+                      placeholder={t('theme.logoUrlPlaceholder')}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                     />
                   </div>
@@ -435,7 +435,7 @@ export default function Theme() {
                     <img
                       key="view-logo-img"
                       src={colors.logo}
-                      alt="Logo"
+                      alt={t('theme.logo')}
                       className="max-w-xs max-h-32 object-contain rounded-lg border border-gray-300"
                       onError={() => {
                         setViewLogoError(true);
@@ -444,7 +444,7 @@ export default function Theme() {
                   ) : colors.logo && viewLogoError ? (
                     <div className="text-sm text-gray-500" key="view-logo-error">
                       <p>{t('theme.failedToLoadLogo')}</p>
-                      <p className="text-xs mt-1">URL: {colors.logo}</p>
+                      <p className="text-xs mt-1">{t('theme.logoUrlLabel')}: {colors.logo}</p>
                     </div>
                   ) : (
                     <p className="text-gray-500 text-sm">{t('theme.noLogoUploaded')}</p>
@@ -456,7 +456,7 @@ export default function Theme() {
               {/* Logo Text Section */}
               <div className="border-t border-gray-200 pt-6">
                 <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Logo Text
+                  {t('theme.logoText')}
                 </label>
                 
                 {isEditing ? (
@@ -464,14 +464,14 @@ export default function Theme() {
                     {/* Logo Text Input */}
                     <div>
                       <label className="block text-sm text-gray-600 mb-2">
-                        Logo Text
+                        {t('theme.logoText')}
                       </label>
                       <input
                         type="text"
                         name="logoText"
                         value={formData.logoText}
                         onChange={handleInputChange}
-                        placeholder="Enter logo text (e.g., My App)"
+                        placeholder={t('theme.logoTextPlaceholder')}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                       />
                     </div>
@@ -479,7 +479,7 @@ export default function Theme() {
                     {/* Logo Text Color */}
                     <div>
                       <label className="block text-sm text-gray-600 mb-2">
-                        Logo Text Color
+                        {t('theme.logoTextColor')}
                       </label>
                       <div className="flex items-center gap-3">
                         <input
@@ -494,7 +494,7 @@ export default function Theme() {
                           name="logoTextColor"
                           value={formData.logoTextColor || ''}
                           onChange={handleInputChange}
-                          placeholder="#000000"
+                          placeholder={t('theme.colorPlaceholder')}
                           className="flex-1 px-3 py-2 border border-gray-300 rounded-md font-mono text-sm"
                         />
                       </div>
@@ -503,7 +503,7 @@ export default function Theme() {
                     {/* Logo Text Preview */}
                     {formData.logoText && (
                       <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                        <p className="text-xs text-gray-600 mb-2">Preview:</p>
+                        <p className="text-xs text-gray-600 mb-2">{t('theme.previewLabel')}</p>
                         <div
                           className="text-2xl font-bold"
                           style={{
@@ -528,11 +528,11 @@ export default function Theme() {
                           {colors.logoText}
                         </div>
                         <p className="text-xs text-gray-500">
-                          Color: {colors.logoTextColor || '#000000'}
+                          {t('theme.colorLabel')}: {colors.logoTextColor || '#000000'}
                         </p>
                       </div>
                     ) : (
-                      <p className="text-gray-500 text-sm">No logo text set</p>
+                      <p className="text-gray-500 text-sm">{t('theme.noLogoText')}</p>
                     )}
                   </div>
                 )}

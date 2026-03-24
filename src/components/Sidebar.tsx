@@ -406,7 +406,7 @@ export default function Sidebar({ onCollapseChange }: SidebarProps) {
                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-lg">L</span>
                 </div>
-                <span className="text-xl font-bold">Learning App</span>
+                <span className="text-xl font-bold">{t('common.appName')}</span>
               </Link>
             )}
             {isCollapsed && (
@@ -501,7 +501,7 @@ export default function Sidebar({ onCollapseChange }: SidebarProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate" style={{ color: sidebarText }}>{t('sidebar.adminUser')}</p>
-                  <p className="text-xs truncate" style={{ color: sidebarText, opacity: 0.6 }}>admin@example.com</p>
+                  <p className="text-xs truncate" style={{ color: sidebarText, opacity: 0.6 }}>{t('common.adminEmail')}</p>
                 </div>
               </div>
             )}

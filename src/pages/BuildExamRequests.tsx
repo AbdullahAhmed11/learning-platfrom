@@ -420,7 +420,7 @@ export default function BuildExamRequests() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t('buyExam.transferScreenshot')} *</label>
                 <input type="file" accept="image/*" onChange={handleFileChange} className="w-full text-sm" />
-                {preview && <img src={preview} alt="Preview" className="mt-2 max-h-32 rounded border" />}
+                {preview && <img src={preview} alt={t('common.preview')} className="mt-2 max-h-32 rounded border" />}
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={handleCloseRequestModal} className="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">{t('common.cancel')}</button>

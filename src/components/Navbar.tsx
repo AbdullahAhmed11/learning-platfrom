@@ -22,7 +22,7 @@ export default function Navbar() {
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-lg">L</span>
               </div>
-              <span className="text-xl font-bold text-gray-900">Learning App</span>
+              <span className="text-xl font-bold text-gray-900">{t('common.appName')}</span>
             </Link>
           </div>
 

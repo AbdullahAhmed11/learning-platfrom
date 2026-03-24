@@ -27,8 +27,8 @@ export const ExampleUsage = () => {
     }
   };
 
-  if (isLoading) return <div>Loading countries...</div>;
-  if (error) return <div>Error loading countries</div>;
+  if (isLoading) return <div>Loading...</div>;
+  if (error) return <div>Error</div>;
 
   return (
     <div>
@@ -42,7 +42,7 @@ export const ExampleUsage = () => {
       </ul>
 
       <button onClick={handleSignin} disabled={isSigningIn}>
-        {isSigningIn ? 'Signing in...' : 'Sign In'}
+        {isSigningIn ? 'Loading...' : 'Login'}
       </button>
     </div>
   );

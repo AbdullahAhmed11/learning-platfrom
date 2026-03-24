@@ -192,7 +192,7 @@ export default function LectureForm() {
               <button
                 onClick={() => navigate('/lectures')}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Back"
+                title={t('common.back')}
               >
                 <ArrowLeft size={20} />
               </button>
@@ -453,7 +453,7 @@ export default function LectureForm() {
                     name="videoLink"
                     value={formData.videoLink}
                     onChange={handleInputChange}
-                    placeholder="https://example.com/video.mp4"
+                    placeholder={t('lectures.videoLinkPlaceholder')}
                     className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   />
                 </div>

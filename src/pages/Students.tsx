@@ -517,7 +517,7 @@ export default function Students() {
                     {formData.imagePreview && (
                       <img
                         src={formData.imagePreview}
-                        alt="Preview"
+                        alt={t('common.preview')}
                         className="w-20 h-20 rounded-full object-cover"
                       />
                     )}

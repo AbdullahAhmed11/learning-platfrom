@@ -278,7 +278,7 @@ export default function RequestBuildExam() {
             onChange={handleFileChange}
             className="w-full text-sm px-3 py-2 border border-gray-300 rounded-md"
           />
-          {preview && <img src={preview} alt="Preview" className="mt-2 max-h-32 rounded border" />}
+          {preview && <img src={preview} alt={t('common.preview')} className="mt-2 max-h-32 rounded border" />}
         </div>
 
         <div className="flex justify-end gap-3 pt-4">

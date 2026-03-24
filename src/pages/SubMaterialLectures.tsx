@@ -64,7 +64,7 @@ export default function SubMaterialLectures() {
             <button
               onClick={() => navigate('/sub-materials')}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Back"
+              title={t('common.back')}
             >
               <ArrowLeft size={20} />
             </button>

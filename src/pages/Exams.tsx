@@ -1,82 +1,60 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  useGetAllExamsQuery,
-  useGetFreeExamsQuery,
-  useGetPaidExamsQuery,
-  useGetBuiltExamsQuery,
-  useGetPlanExamsQuery,
-  useDeleteExamMutation,
-  useDeleteExamsBulkMutation,
-} from '../store/api/examsApi';
+import { useGetAllExamsQuery, useDeleteExamMutation, useDeleteExamsBulkMutation } from '../store/api/examsApi';
 import { useGetAllEducationalMaterialsQuery } from '../store/api/educationalMaterialsApi';
 import { useGetSubMaterialsByEducationalMaterialIdQuery } from '../store/api/subMaterialsApi';
 import { useGetAllPlansQuery } from '../store/api/plansApi';
-import { Plus, Edit, Trash2, Play, ShoppingCart, Filter, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Play, ShoppingCart, Filter, X, ArrowLeft, BookOpen } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { Exam } from '../store/api/examsApi';
 
 export default function Exams() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedMaterialId = searchParams.get('materialId') ?? '';
   const planIdFromUrl = searchParams.get('planId') ?? '';
 
-  type CatalogTab = 'all' | 'free' | 'paid' | 'built' | 'plan';
-  const [catalogTab, setCatalogTab] = useState<CatalogTab>('all');
-
-  const { data: examsAll, isLoading: loadingAll, error: errorAll } = useGetAllExamsQuery(undefined, { skip: catalogTab !== 'all' });
-  const { data: examsFree, isLoading: loadingFree, error: errorFree } = useGetFreeExamsQuery(undefined, { skip: catalogTab !== 'free' });
-  const { data: examsPaid, isLoading: loadingPaid, error: errorPaid } = useGetPaidExamsQuery(undefined, { skip: catalogTab !== 'paid' });
-  const { data: examsBuilt, isLoading: loadingBuilt, error: errorBuilt } = useGetBuiltExamsQuery(undefined, { skip: catalogTab !== 'built' });
-  const { data: examsPlan, isLoading: loadingPlan, error: errorPlan } = useGetPlanExamsQuery(undefined, { skip: catalogTab !== 'plan' });
-
-  const exams = catalogTab === 'all' ? examsAll : catalogTab === 'free' ? examsFree : catalogTab === 'paid' ? examsPaid : catalogTab === 'built' ? examsBuilt : examsPlan;
-  const isLoading = catalogTab === 'all' ? loadingAll : catalogTab === 'free' ? loadingFree : catalogTab === 'paid' ? loadingPaid : catalogTab === 'built' ? loadingBuilt : loadingPlan;
-  const error = catalogTab === 'all' ? errorAll : catalogTab === 'free' ? errorFree : catalogTab === 'paid' ? errorPaid : catalogTab === 'built' ? errorBuilt : errorPlan;
-
-  const [deleteExam, { isLoading: isDeleting }] = useDeleteExamMutation();
-  const [deleteExamsBulk, { isLoading: isBulkDeleting }] = useDeleteExamsBulkMutation();
-  const [selectedExamIds, setSelectedExamIds] = useState<Set<string>>(new Set());
-
-  // Filter states (initialize plan filter from URL when coming from Plans page)
-  const [filterEducationalMaterialId, setFilterEducationalMaterialId] = useState<string>('');
   const [filterSubMaterialId, setFilterSubMaterialId] = useState<string>('');
   const [filterPlanId, setFilterPlanId] = useState<string>(planIdFromUrl);
+  const [selectedExamIds, setSelectedExamIds] = useState<Set<string>>(new Set());
+  const [examToDelete, setExamToDelete] = useState<Exam | null>(null);
+  const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
 
-  useEffect(() => {
-    if (planIdFromUrl) setFilterPlanId(planIdFromUrl);
-  }, [planIdFromUrl]);
-
-  // Fetch educational materials, sub materials, and plans for filters
-  const { data: educationalMaterials } = useGetAllEducationalMaterialsQuery();
-  const { data: subMaterials } = useGetSubMaterialsByEducationalMaterialIdQuery(
-    filterEducationalMaterialId || '',
-    { skip: !filterEducationalMaterialId }
-  );
+  const { data: educationalMaterials, isLoading: isLoadingMaterials } = useGetAllEducationalMaterialsQuery();
+  const { data: subMaterials } = useGetSubMaterialsByEducationalMaterialIdQuery(selectedMaterialId || '', {
+    skip: !selectedMaterialId,
+  });
   const { data: plans } = useGetAllPlansQuery();
   const plansById = useMemo(() => {
     const map: Record<string, { name: string }> = {};
-    plans?.forEach((p) => { map[p.id] = { name: p.name }; });
+    plans?.forEach((p) => {
+      map[p.id] = { name: p.name };
+    });
     return map;
   }, [plans]);
 
-  // Filter exams based on selected filters
-  const filteredExams = useMemo(() => {
-    if (!exams) return [];
-    
-    return exams.filter((exam) => {
-      const matchesEducationalMaterial = !filterEducationalMaterialId || exam.educationalMaterialId === filterEducationalMaterialId;
-      const matchesSubMaterial = !filterSubMaterialId || exam.subMaterialId === filterSubMaterialId;
-      const matchesPlan = !filterPlanId || exam.planId === filterPlanId;
-      
-      return matchesEducationalMaterial && matchesSubMaterial && matchesPlan;
-    });
-  }, [exams, filterEducationalMaterialId, filterSubMaterialId, filterPlanId]);
+  const {
+    data: examsData = [],
+    currentData: examsCurrentData,
+    isLoading,
+    error,
+  } = useGetAllExamsQuery(
+    selectedMaterialId
+      ? {
+          educationalMaterialId: selectedMaterialId,
+          subMaterialId: filterSubMaterialId || undefined,
+          planId: filterPlanId || undefined,
+        }
+      : undefined,
+    { skip: !selectedMaterialId, refetchOnMountOrArgChange: true }
+  );
+  const exams = examsCurrentData ?? examsData;
 
-  const [examToDelete, setExamToDelete] = useState<Exam | null>(null);
-  const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
+  const [deleteExam, { isLoading: isDeleting }] = useDeleteExamMutation();
+  const [deleteExamsBulk, { isLoading: isBulkDeleting }] = useDeleteExamsBulkMutation();
 
   const toggleSelectExam = (id: string) => {
     setSelectedExamIds((prev) => {
@@ -88,18 +66,18 @@ export default function Exams() {
   };
 
   const toggleSelectAll = () => {
-    if (!filteredExams.length) return;
-    const allSelected = filteredExams.every((e) => selectedExamIds.has(e.id));
+    if (!exams.length) return;
+    const allSelected = exams.every((e) => selectedExamIds.has(e.id));
     if (allSelected) {
       setSelectedExamIds((prev) => {
         const next = new Set(prev);
-        filteredExams.forEach((e) => next.delete(e.id));
+        exams.forEach((e) => next.delete(e.id));
         return next;
       });
     } else {
       setSelectedExamIds((prev) => {
         const next = new Set(prev);
-        filteredExams.forEach((e) => next.add(e.id));
+        exams.forEach((e) => next.add(e.id));
         return next;
       });
     }
@@ -150,13 +128,74 @@ export default function Exams() {
   };
 
   const handleClearFilters = () => {
-    setFilterEducationalMaterialId('');
     setFilterSubMaterialId('');
     setFilterPlanId('');
   };
+  const hasActiveFilters = filterSubMaterialId || filterPlanId;
+  const selectedMaterial = educationalMaterials?.find((m) => m.id === selectedMaterialId);
+  const goToMaterial = (materialId: string) => {
+    setSelectedExamIds(new Set());
+    setFilterSubMaterialId('');
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('materialId', materialId);
+      return next;
+    });
+  };
+  const backToMaterials = () => {
+    setSelectedExamIds(new Set());
+    setFilterSubMaterialId('');
+    setFilterPlanId('');
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('materialId');
+      return next;
+    });
+  };
 
-  const hasActiveFilters = filterEducationalMaterialId || filterSubMaterialId || filterPlanId;
 
+  if (!selectedMaterialId) {
+    return (
+      <div className="p-6">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h1 className="text-3xl font-bold">{t('exams.materialsTitle')}</h1>
+            <p className="text-gray-600 mt-2">{t('exams.selectMaterial')}</p>
+          </div>
+          <button
+            onClick={() => navigate('/exams/new')}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <Plus size={20} />
+            {t('exams.addExam')}
+          </button>
+        </div>
+        {isLoadingMaterials ? (
+          <p>{t('common.loading')}</p>
+        ) : !educationalMaterials?.length ? (
+          <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">{t('exams.noMaterials')}</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {educationalMaterials.map((material) => (
+              <button
+                key={material.id}
+                onClick={() => goToMaterial(material.id)}
+                className="bg-white rounded-lg shadow border border-gray-200 hover:border-blue-400 hover:shadow-md transition-all p-5 text-left"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                    <BookOpen size={20} />
+                  </div>
+                  <div className="font-semibold text-gray-900">{material.nameAr || material.nameEn}</div>
+                </div>
+                <div className="text-sm text-gray-500">{material.nameEn}</div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -197,8 +236,15 @@ export default function Exams() {
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">{t('exams.title')}</h1>
-          <p className="text-gray-600 mt-2">{t('exams.subtitle')}</p>
+          <button
+            onClick={backToMaterials}
+            className="mb-2 inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
+          >
+            <ArrowLeft size={16} />
+            {t('exams.backToMaterials')}
+          </button>
+          <h1 className="text-3xl font-bold">{selectedMaterial?.nameAr || selectedMaterial?.nameEn || t('exams.title')}</h1>
+          <p className="text-gray-600 mt-2">{t('exams.noExamsForMaterial')}</p>
         </div>
         <button
           onClick={handleAddClick}
@@ -207,23 +253,6 @@ export default function Exams() {
           <Plus size={20} />
           {t('exams.addExam')}
         </button>
-      </div>
-
-      {/* Category tabs */}
-      <div className="flex gap-2 mb-4 border-b border-gray-200">
-        {(['all', 'free', 'paid', 'built', 'plan'] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setCatalogTab(tab)}
-            className={`px-4 py-2 text-sm font-medium rounded-t-md transition-colors ${
-              catalogTab === tab
-                ? 'bg-white border border-b-0 border-gray-200 text-blue-600 -mb-px'
-                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-            }`}
-          >
-            {tab === 'all' ? t('exams.all') : tab === 'free' ? t('exams.free') : tab === 'paid' ? t('exams.paid') : tab === 'built' ? t('exams.built') : t('exams.plan')}
-          </button>
-        ))}
       </div>
 
       {/* Filters */}
@@ -235,28 +264,6 @@ export default function Exams() {
           </div>
           
           <div className="flex-1 min-w-[200px]">
-            <label htmlFor="filterEducationalMaterial" className="block text-xs font-medium text-gray-700 mb-1">
-              {t('exams.educationalMaterial')}
-            </label>
-            <select
-              id="filterEducationalMaterial"
-              value={filterEducationalMaterialId}
-              onChange={(e) => {
-                setFilterEducationalMaterialId(e.target.value);
-                setFilterSubMaterialId(''); // Reset sub material when educational material changes
-              }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-            >
-              <option value="">{t('exams.allEducationalMaterials')}</option>
-              {educationalMaterials?.map((material) => (
-                <option key={material.id} value={material.id}>
-                  {material.nameEn} / {material.nameAr}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex-1 min-w-[200px]">
             <label htmlFor="filterSubMaterial" className="block text-xs font-medium text-gray-700 mb-1">
               {t('exams.subMaterial')}
             </label>
@@ -264,10 +271,10 @@ export default function Exams() {
               id="filterSubMaterial"
               value={filterSubMaterialId}
               onChange={(e) => setFilterSubMaterialId(e.target.value)}
-              disabled={!filterEducationalMaterialId}
+              disabled={!selectedMaterialId}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
             >
-              <option value="">{filterEducationalMaterialId ? t('exams.allSubMaterials') : t('exams.selectEducationalMaterialFirst')}</option>
+              <option value="">{selectedMaterialId ? t('exams.allSubMaterials') : t('exams.selectEducationalMaterialFirst')}</option>
               {subMaterials?.map((subMaterial) => (
                 <option key={subMaterial.id} value={subMaterial.id}>
                   {subMaterial.nameEn} / {subMaterial.nameAr}
@@ -338,7 +345,7 @@ export default function Exams() {
               <th className="px-4 py-3 text-left">
                 <input
                   type="checkbox"
-                  checked={filteredExams.length > 0 && filteredExams.every((e) => selectedExamIds.has(e.id))}
+                  checked={exams.length > 0 && exams.every((e) => selectedExamIds.has(e.id))}
                   onChange={toggleSelectAll}
                   className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   aria-label={t('exams.selectAll')}
@@ -374,8 +381,8 @@ export default function Exams() {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {filteredExams && filteredExams.length > 0 ? (
-              filteredExams.map((exam) => (
+            {exams && exams.length > 0 ? (
+              exams.map((exam) => (
                 <tr key={exam.id} className="hover:bg-gray-50">
                   <td className="px-4 py-4 whitespace-nowrap">
                     <input
@@ -466,7 +473,7 @@ export default function Exams() {
             ) : (
               <tr>
                 <td colSpan={10} className="px-6 py-4 text-center text-sm text-gray-500">
-                  {hasActiveFilters ? t('exams.noExamsMatchFilters') : t('exams.noExamsFound')}
+                  {hasActiveFilters ? t('exams.noExamsMatchFilters') : t('exams.noExamsForMaterial')}
                 </td>
               </tr>
             )}

@@ -80,6 +80,8 @@ export interface UpdateExamRequest {
 
 export interface GetExamsParams {
   planId?: string;
+  educationalMaterialId?: string;
+  subMaterialId?: string;
 }
 
 /** Flatten exam questions to a list of { question, options, correctAnswer, points } for display/answers */
@@ -134,10 +136,14 @@ export interface SolveExamResponse {
 export const examsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllExams: builder.query<Exam[], GetExamsParams | void>({
-      query: (params) => ({
-        url: '/exams',
-        ...(params?.planId && { params: { planId: params.planId } }),
-      }),
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+        if (params?.planId) searchParams.append('planId', params.planId);
+        if (params?.educationalMaterialId) searchParams.append('educationalMaterialId', params.educationalMaterialId);
+        if (params?.subMaterialId) searchParams.append('subMaterialId', params.subMaterialId);
+        const queryString = searchParams.toString();
+        return `/exams${queryString ? `?${queryString}` : ''}`;
+      },
       transformResponse: (response: { success: boolean; data: Exam[]; message?: string }) => response.data,
       providesTags: (result, _error, arg) =>
         result ? [...result.map((e) => ({ type: 'Exam' as const, id: e.id })), { type: 'Exam', id: arg?.planId ?? 'LIST' }] : ['Exam'],
